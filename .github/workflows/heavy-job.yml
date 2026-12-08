@@ -1,0 +1,40 @@
+# GitHub Actions 重活模板：手动触发，在 4 vCPU / 16 GB 的官方 runner 上跑批处理，
+# 结果打包成 artifact 下载。放到目标仓库的 .github/workflows/heavy-job.yml
+#
+# 额度: 公开仓库标准 runner 免费不限量；私有仓库每月约 $12 免费额度（约 2000 分钟）。
+# 🔴 红线: 只跑正经构建/转码/推理/批处理。绝不在 Actions 上跑代理、隧道、挖矿——封号会连累整个 GitHub 账号（含 Codespaces）。
+# 单个 job 上限 6 小时，长活先切段；并发上限约 20 个 job，可拆分并行。
+name: heavy-job
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_command:
+        description: "要在 runner 上执行的命令（在仓库根目录执行）"
+        required: true
+        type: string
+
+jobs:
+  heavy:
+    runs-on: ubuntu-latest # 4 vCPU / 16 GB RAM / 14 GB SSD（免费标准 runner 规格）
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show specs
+        run: |
+          nproc; free -h; df -h / | tail -1
+
+      - name: Run job
+        run: ${{ inputs.job_command }}
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: heavy-job-out
+          path: out/
+          if-no-files-found: warn
+# 触发: gh workflow run heavy-job.yml -f job_command="python3 bench.py --parallel"
+# 看状态: gh run list / gh run watch
+# 取结果: gh run download --name heavy-job-out
