@@ -4,7 +4,7 @@ mkdir -p out
 nproc; free -h
 sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
 # 1) whisper subtitle: faster-whisper small transcribe public JFK sample
-pip install -q faster-whisper==1.2.1 av==12.3.0
+pip install -q faster-whisper==1.2.1 "av>=12,<19"
 curl -fL -o /tmp/jfk.flac https://github.com/openai/whisper/raw/main/tests/jfk.flac
 python3 - <<'PY' | tee out/whisper.txt
 from faster_whisper import WhisperModel
