@@ -9,7 +9,7 @@ git clone https://github.com/ggml-org/llama.cpp.git vendor/llama.cpp
 git -C vendor/llama.cpp checkout d854d98bae598388ecea1ed84396587e5edc326d
 python3 llama_cpp/prepare.py --source vendor/llama.cpp
 cmake -S vendor/llama.cpp -B build/audio8-cpu -G Ninja -C llama_cpp/cmake/common.cmake '-DCMAKE_INSTALL_RPATH=$ORIGIN/../lib' > cmake.log 2>&1 || { tail -50 cmake.log; exit 1; }
-cmake --build build/audio8-cpu --parallel 4 --target llama-tts > build.log 2>&1 || { tail -50 build.log; exit 1; }
+cmake --build build/audio8-cpu --parallel 4 --target llama-tts llama-server > build.log 2>&1 || { tail -50 build.log; exit 1; }
 cmake --install build/audio8-cpu --prefix "$PWD/stage/audio8-cpu" --component Audio8Runtime
 ls -la stage/audio8-cpu/bin/
 # download model bundle 3.76GB
