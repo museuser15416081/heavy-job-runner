@@ -19,7 +19,7 @@ cd model/Audio8-TTS-Realistic-Air/llama-cpp
 for f in README.md LICENSE NOTICE SHA256SUMS audio8-runtime.json conversion-manifest.json; do curl -fL --retry 3 -o "$f" "$BASE/$f"; done
 for f in slow-f32.gguf fast-f32.gguf codebook_embeddings.f32 audio8-realistic-codec-f32.gguf; do curl -fL --retry 3 -o "models/$f" "$BASE/models/$f"; done
 ls -lh models/
-cd ../../../..
+cd ../../..
 time stage/audio8-cpu/bin/llama-tts --audio8-model-dir model/Audio8-TTS-Realistic-Air/llama-cpp --text "Halo, ini uji suara dari server awan." --output ../out/tts-cloud.wav --gpu-layers 0 --threads 4 --seed 0 --max-frames 512
 cd ..
 ls -lh out/
